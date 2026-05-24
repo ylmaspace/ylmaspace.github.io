@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>YLMA Space OS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+  --gold:#d4af37;
+  --black:#05060a;
+  --panel:rgba(10,10,20,0.75);
+}
+
+body{
+  margin:0;
+  font-family:'Exo 2',sans-serif;
+  background:radial-gradient(circle at top,#0a0f1f,var(--black));
+  color:white;
+  display:flex;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* ================= SIDEBAR ================= */
+
+.sidebar{
+  width:260px;
+  background:var(--panel);
+  backdrop-filter:blur(16px);
+  border-right:1px solid var(--gold);
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+.brand{
+  font-size:18px;
+  font-weight:700;
+  color:#f5d76e;
+  margin-bottom:10px;
+}
+
+.nav{
+  padding:12px;
+  border-radius:12px;
+  border:1px solid var(--gold);
+  background:transparent;
+  color:white;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.nav:hover{
+  background:var(--gold);
+  color:black;
+}
+
+/* ================= MAIN ================= */
+
+.main{
+  flex:1;
+  padding:25px;
+  overflow:auto;
+  position:relative;
+}
+
+/* ================= PROFILE ================= */
+
+.profile{
+  position:absolute;
+  top:20px;
+  right:20px;
+  width:260px;
+  background:rgba(0,0,0,0.6);
+  border:1px solid var(--gold);
+  border-radius:16px;
+  padding:14px;
+}
+
+.profile img{
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  border:2px solid var(--gold);
+}
+
+.xpbar{
+  height:8px;
+  background:#111;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.xpfill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#4f46e5,#06b6d4);
+}
+
+/* ================= CARDS ================= */
+
+.card{
+  background:#ffffff;
+  color:#000;
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+
+iframe{
+  border:none;
+  border-radius:12px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:768px){
+  body{flex-direction:column;}
+  .sidebar{width:100%;flex-direction:row;overflow:auto;}
+  .profile{position:relative;width:100%;margin-bottom:15px;}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="brand">YLMA SPACE</div>
+  <button class="nav" onclick="go('home')">Inicio</button>
+  <button class="nav" onclick="go('blog')">Blog</button>
+  <button class="nav" onclick="go('apps')">Apps</button>
+  <button class="nav" onclick="go('games')">Juegos</button>
+  <button class="nav" onclick="go('community')">Comunidad</button>
+  <button class="nav" onclick="go('academy')">Academy</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- PROFILE -->
+<div class="profile">
+
+  <div style="display:flex;gap:10px;align-items:center;">
+    <img src="https://i.postimg.cc/j58QVKL2/YLMA-Space.png">
+    <div>
+      <div id="user">Guest</div>
+      <div style="font-size:12px;opacity:0.6;">Explorer</div>
+    </div>
+  </div>
+
+  <div style="margin-top:10px;font-size:12px;">
+    XP: <span id="xp">0</span>
+  </div>
+
+  <div class="xpbar">
+    <div class="xpfill" id="xpfill"></div>
+  </div>
+
+</div>
+
+<!-- VIEW -->
+<div id="view"></div>
+
+</div>
+
+<script>
+
+/* ================= USER ================= */
+
+let user = localStorage.getItem("ylma_user");
+let xp = parseInt(localStorage.getItem("ylma_xp") || "0");
+
+if(!user){
+  user = prompt("Nombre de comandante:");
+  localStorage.setItem("ylma_user", user);
+}
+
+document.getElementById("user").innerText = user;
+
+/* ================= XP SYSTEM ================= */
+
+function saveXP(){
+  localStorage.setItem("ylma_xp", xp);
+}
+
+function addXP(v){
+  xp += v;
+  saveXP();
+  renderXP();
+}
+
+function renderXP(){
+  document.getElementById("xp").innerText = xp;
+  document.getElementById("xpfill").style.width = (xp % 100) + "%";
+}
+
+/* ================= ROUTER ================= */
+
+function go(page){
+
+  addXP(5);
+
+  let v = document.getElementById("view");
+
+  if(page==="home"){
+    v.innerHTML =
+      "<div class='card'><h2>Dashboard</h2><p>Bienvenido a YLMA Space OS.</p></div>";
+  }
+
+  if(page==="blog"){
+    v.innerHTML =
+      "<div class='card'><h2>Blog</h2><iframe src='https://www.ylmaspce.es' width='100%' height='500'></iframe></div>";
+  }
+
+  if(page==="apps"){
+    v.innerHTML =
+      "<div class='grid'>" +
+      "<div class='card'>YLMA Academy</div>" +
+      "<div class='card'>Mission Control</div>" +
+      "<div class='card'>Space Tools</div>" +
+      "</div>";
+  }
+
+  if(page==="games"){
+    v.innerHTML =
+      "<div class='card'><h2>Juegos</h2><p>Simulaciones espaciales activas.</p></div>";
+  }
+
+  if(page==="community"){
+    v.innerHTML =
+      "<div class='card'><h2>Comunidad</h2><p>Red social futura.</p></div>";
+  }
+
+  if(page==="academy"){
+    v.innerHTML =
+      "<div class='card'><h2>YLMA Academy</h2><p>Formación espacial avanzada.</p></div>";
+  }
+
+}
+
+/* INIT */
+renderXP();
+go("home");
+
+</script>
+
+</body>
+</html>
